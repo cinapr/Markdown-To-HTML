@@ -7,9 +7,7 @@ This tool fixes that by baking the CSS styles directly into your clipboard, mean
 ## Features
 - **Live Markdown Parsing:** Uses Marked.js to instantly build your documentation.
 - **IDE-like Syntax Highlighting:** Uses Highlight.js (GitHub Dark theme) to colorize your code blocks.
-- **MS Word Integration:** A custom copy script injects computed CSS inline, forcing Word to keep your dark code backgrounds and font colors.
-- **PDF Export:** Clean print media queries that strip away the UI so you can save a perfect PDF.
-- **Smart Code Wrapping:** Long lines of code wrap automatically so nothing gets cut off in PDFs or Word docs.
+
 
 ## How to use
 There is no build process, no npm install, and no backend. 
@@ -17,7 +15,7 @@ There is no build process, no npm install, and no backend.
 1. Download or clone this repository.
 2. Open `index.html` in any modern web browser.
 3. Paste your Markdown into the input box and click **Format Document**.
-4. Use the **Copy for MS Word** or **Save as PDF** buttons to export your work.
+4. Use the **Copy for HTML** buttons to export your work.
 
 ## Dependencies
 This tool relies on a couple of great open-source libraries via CDN:
