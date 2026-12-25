@@ -1,632 +1,171 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <title>MARKDOWN TO HTML</title>
-    
-    <!-- Marked for rendering the visual preview -->
-    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
-    
-    <!-- Highlight.js for IDE coloring -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github-dark.min.css">
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
-
-    <!-- JSZip for generating a real .docx file directly -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
-
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            margin: 40px auto;
-            max-width: 1000px;
-            background-color: #f6f8fa;
-        }
-        h1.app-title {
-            margin-bottom: 20px;
-            color: #24292f;
-        }
-        .controls {
-            background: #ffffff;
-            padding: 20px;
-            border-radius: 6px;
-            border: 1px solid #d0d7de;
-            margin-bottom: 20px;
-        }
-        textarea {
-            width: 100%;
-            height: 250px;
-            font-family: monospace;
-            font-size: 14px;
-            padding: 10px;
-            box-sizing: border-box;
-            resize: vertical;
-            margin-top: 10px;
-            border: 1px solid #d0d7de;
-            border-radius: 4px;
-        }
-        button {
-            padding: 8px 16px;
-            font-size: 14px;
-            font-weight: 600;
-            cursor: pointer;
-            margin-right: 10px;
-            margin-top: 15px;
-            border: 1px solid rgba(27,31,36,0.15);
-            border-radius: 6px;
-            background-color: #2da44e;
-            color: white;
-        }
-        button.secondary {
-            background-color: #f6f8fa;
-            color: #24292f;
-        }
-        button.pdf-btn {
-            background-color: #0969da;
-            color: white;
-        }
-        button.docx-btn {
-            background-color: #8250df;
-            color: white;
-        }
-        button:active {
-            opacity: 0.8;
-        }
-
-        .preview-container {
-            display: none;
-            margin-top: 30px;
-        }
-        
-        .preview {
-            background: #ffffff;
-            padding: 40px;
-            border-radius: 6px;
-            border: 1px solid #d0d7de;
-            box-shadow: 0 3px 6px rgba(140,149,159,0.15);
-            
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
-            font-size: 16px;
-            line-height: 1.6;
-            color: #24292f;
-        }
-        
-        .preview h1, .preview h2 {
-            border-bottom: 1px solid #d0d7de;
-            padding-bottom: 0.3em;
-            margin-top: 24px;
-            margin-bottom: 16px;
-            font-weight: 600;
-        }
-        .preview h1 { font-size: 2em; }
-        .preview h2 { font-size: 1.5em; }
-        .preview h3 { font-size: 1.25em; margin-top: 24px; margin-bottom: 16px; font-weight: 600; }
-        
-        .preview p, .preview ul, .preview ol {
-            margin-top: 0;
-            margin-bottom: 16px;
-        }
-        .preview ul, .preview ol { padding-left: 2em; }
-        
-        /* Text after > (blockquote) set to red */
-        .preview blockquote, .preview blockquote p {
-            margin: 0 0 16px 0;
-            padding: 0 1em;
-            color: #d1242f;
-            border-left: 0.25em solid #d1242f;
-        }
-        .preview blockquote p {
-            border-left: none;
-            padding-left: 0;
-        }
-        
-        .preview table {
-            border-collapse: collapse;
-            width: 100%;
-            margin-bottom: 16px;
-        }
-        .preview table th, .preview table td {
-            padding: 6px 13px;
-            border: 1px solid #d0d7de;
-        }
-        .preview table tr:nth-child(2n) { background-color: #f6f8fa; }
-
-        /* Solid hex grey background for inline code */
-        .preview code {
-            background-color: #e0e0e0;
-            color: #24292f;
-            padding: 0.2em 0.4em;
-            border-radius: 6px;
-            font-family: Consolas, ui-monospace, SFMono-Regular, "SF Mono", Menlo, monospace;
-            font-size: 85%;
-        }
-
-        .preview pre {
-            background-color: #24292e !important;
-            border-radius: 6px;
-            padding: 16px;
-            margin-bottom: 16px;
-            line-height: 1.45;
-            white-space: pre-wrap !important;
-            word-wrap: break-word !important;
-        }
-        .preview pre code {
-            background-color: transparent;
-            padding: 0;
-            font-size: 14px;
-            color: #e1e4e8; 
-            white-space: pre-wrap !important;
-            word-wrap: break-word !important;
-        }
-
-        /* Styles for printing/saving to PDF */
-        @media print {
-            body { 
-                background: white; 
-                margin: 0; 
-                padding: 0; 
-            }
-            .controls, .app-title, .action-row { 
-                display: none !important; 
-            }
-            .preview-container { 
-                margin: 0; 
-            }
-            .preview { 
-                padding: 0; 
-                border: none; 
-                box-shadow: none; 
-            }
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Markdown to HTML</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github-dark.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.1.6/purify.min.js"></script>
+<style>
+body{font-family:Arial,sans-serif;max-width:1000px;margin:40px auto;padding:0 16px;background:#f6f8fa;color:#24292f}
+.controls{background:#fff;padding:20px;border:1px solid #d0d7de;border-radius:6px}
+.input{width:100%;height:280px;box-sizing:border-box;overflow:auto;margin-top:10px;padding:15px;border:1px solid #d0d7de;border-radius:4px;background:#fff;font-size:16px}
+div.input:empty:before{content:attr(data-placeholder);color:#6e7781}
+textarea.input{font:14px/1.5 Consolas,Menlo,monospace}
+.input table{border-collapse:collapse}.input th,.input td{border:1px solid #d0d7de;padding:4px 8px}.input img{max-width:100%}
+button{margin:12px 8px 0 0;padding:8px 16px;font-weight:600;border:1px solid #1b1f2426;border-radius:6px;background:#1f7a37;color:#fff;cursor:pointer}
+#out-box{display:none;margin-top:30px}
+pre{background:#24292e;color:#e1e4e8;padding:16px;border-radius:6px;white-space:pre-wrap;word-wrap:break-word}
+pre code.hljs{padding:0;background:none}
+iframe{width:100%;height:360px;border:1px solid #d0d7de;border-radius:6px;background:#fff}
+</style>
 </head>
 <body>
+<h1>Markdown to HTML</h1>
+<div class="controls">
+<label for="in"><strong>Type or paste Markdown here</strong></label>
+<textarea id="in" class="input" spellcheck="false" placeholder="# Heading"></textarea>
+<button onclick="run()">Convert to HTML</button>
+</div>
+<div id="out-box">
+<button onclick="copyCode(this)">Copy code</button> <button onclick="download()">Download .html</button>
+<pre><code id="out"></code></pre>
+<h3>Preview</h3><iframe id="preview" sandbox title="Preview"></iframe>
+</div>
+<script>
+const KEEP=['href','src','alt','title','colspan','rowspan','start','type','checked','disabled','id'];
+const BLOCK=/^(P|H[1-6]|UL|OL|LI|TABLE|CAPTION|THEAD|TBODY|TFOOT|TR|TD|TH|BLOCKQUOTE|PRE|HR|DIV|FIGURE|FIGCAPTION|DL|DT|DD|DETAILS|SUMMARY|SECTION|ARTICLE|HEADER|FOOTER|NAV|ASIDE)$/;
 
-    <h1 class="app-title">MARKDOWN TO HTML</h1>
-    
-    <div class="controls">
-        <label><strong>1. Paste your Text or Markdown here</strong></label>
-        <br>
-        <textarea id="textInput" placeholder="Paste your raw text or code here..."></textarea>
-        
-        <br>
-        <button onclick="processText()">Format Document</button>
-    </div>
+function wordLists(doc){
+  let stack=[],last=null;
+  doc.querySelectorAll('p[style*="mso-list"]').forEach(p=>{
+    const m=(p.getAttribute('style')||'').match(/level(\d+)/); if(!m)return;
+    const mark=p.querySelector('[style*="mso-list:Ignore"],[style*="mso-list: Ignore"]');
+    const tag=mark&&/^\s*\(?(\d+|[a-z]|[ivx]+)[.)]/i.test(mark.textContent)?'ol':'ul';
+    if(mark)mark.remove();
+    if(p.previousElementSibling!==last)stack=[];
+    const level=Math.min(+m[1],stack.length+1);
+    stack.length=Math.min(stack.length,level);
+    if(stack.length<level){
+      const list=doc.createElement(tag);
+      if(level===1)p.before(list); else stack[level-2].lastElementChild.append(list);
+      stack.push(list);
+    }
+    const li=doc.createElement('li'); li.append(...p.childNodes);
+    stack[level-1].append(li); p.remove(); last=stack[0];
+  });
+}
 
-    <div id="previewContainer" class="preview-container">
-        <div class="action-row" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
-            <label><strong>Documentation Output</strong></label>
-            <div>
-                <button class="pdf-btn" onclick="window.print()">Save as PDF</button>
-                <button class="docx-btn" onclick="exportToDocx()" id="docxBtn">Export to DOCX</button>
-                <button class="secondary" onclick="copyForWord()" id="copyBtn">Copy for MS Word</button>
-            </div>
-        </div>
-        <div id="previewOutput" class="preview"></div>
-    </div>
+function clean(html){
+  const doc=new DOMParser().parseFromString(html,'text/html'), body=doc.body;
+  wordLists(doc);
+  doc.querySelectorAll('script,style,meta,link,title,xml,o\\:p,.katex-html').forEach(e=>e.remove());
+  const walker=doc.createTreeWalker(body,NodeFilter.SHOW_COMMENT), comments=[];
+  while(walker.nextNode())comments.push(walker.currentNode);
+  comments.forEach(c=>c.remove());
 
-    <script>
-        if (typeof marked !== 'undefined' && marked.setOptions) {
-            marked.setOptions({
-                breaks: true,
-                gfm: true
-            });
-        }
+  [...body.querySelectorAll('*')].reverse().forEach(el=>{
+    const inSvg=el.closest('svg,math');
+    [...el.attributes].forEach(a=>{
+      if(/^on/i.test(a.name)||/^\s*(javascript|vbscript):/i.test(a.value))el.removeAttribute(a.name);
+    });
+    if(inSvg){el.removeAttribute('style');el.removeAttribute('class');return;}
+    const s=el.style, tag=el.tagName;
+    const align=s.textAlign||el.getAttribute('align');
+    const lang=(el.className.match?.(/(?:language|lang)-[\w+#-]+/)||[])[0];
+    const wrap=[];
+    if(!/^(H[1-6]|TH|B|STRONG)$/.test(tag)&&/^(bold|[6-9]00)/.test(s.fontWeight))wrap.push('strong');
+    if(!/^(I|EM)$/.test(tag)&&s.fontStyle==='italic')wrap.push('em');
+    const deco=s.textDecorationLine||s.textDecoration;
+    if(deco.includes('line-through'))wrap.push('del');
+    if(deco.includes('underline')&&tag!=='A'&&tag!=='U')wrap.push('u');
+    if(s.verticalAlign==='super')wrap.push('sup');
+    if(s.verticalAlign==='sub')wrap.push('sub');
+    const notBold=tag==='B'&&s.fontWeight==='normal';
+    [...el.attributes].forEach(a=>{if(!KEEP.includes(a.name))el.removeAttribute(a.name);});
+    if(align==='center'||align==='right')el.className='align-'+align;
+    if(lang&&(tag==='CODE'||tag==='PRE'))el.className=lang;
+    wrap.forEach(w=>{const n=doc.createElement(w);n.append(...el.childNodes);el.append(n);});
+    const hasBlock=[...el.children].some(c=>BLOCK.test(c.tagName));
+    if(notBold||tag==='SPAN'||tag==='FONT')el.replaceWith(...el.childNodes);
+    else if(tag==='DIV'){
+      if(hasBlock||el.parentElement.closest('p,li,td,th,pre'))el.replaceWith(...el.childNodes,...(hasBlock?[]:[doc.createElement('br')]));
+      else{const p=doc.createElement('p');p.append(...el.childNodes);el.replaceWith(p);}
+    }
+  });
+  body.querySelectorAll('p,strong,em,b,i,u,del').forEach(e=>{
+    if(!e.textContent.trim()&&!e.querySelector('img,svg,math,input,br'))e.replaceWith(...e.childNodes);
+  });
+  return body.innerHTML.replace(/\u00a0/g,' ').trim();
+}
 
-        function processText() {
-            const rawInput = document.getElementById("textInput").value;
-            if (!rawInput.trim()) return;
+function format(node,depth=0){
+  const pad='  '.repeat(depth); let out='',line='';
+  const flush=()=>{if(line.trim())out+=pad+line.trim()+'\n';line='';};
+  node.childNodes.forEach(n=>{
+    if(n.nodeType===3){const t=document.createElement('i');t.textContent=n.textContent.replace(/\s+/g,' ');line+=t.innerHTML;return;}
+    if(!BLOCK.test(n.tagName)){line+=n.outerHTML;return;}
+    flush();
+    if(n.tagName!=='PRE'&&[...n.children].some(c=>BLOCK.test(c.tagName))){
+      const [open,close]=n.cloneNode(false).outerHTML.split(/(?=<\/)/);
+      out+=pad+open+'\n'+format(n,depth+1)+pad+close+'\n';
+    }else out+=pad+n.outerHTML+'\n';
+  });
+  flush(); return out;
+}
 
-            // Make sure lines starting with > (even without a space) become blockquotes
-            const normalizedInput = rawInput.replace(/^(\s*)>(?!\s|>)/gm, '$1> ');
+function pasteClean(e){
+  const data=e.clipboardData, html=data.getData('text/html');
+  const image=[...data.files].find(f=>f.type.startsWith('image/'));
+  if(!html&&!image)return;
+  e.preventDefault();
+  const insert=h=>{
+    const sel=getSelection(), range=sel.getRangeAt(0);
+    range.deleteContents();
+    const frag=range.createContextualFragment(h), end=frag.lastChild;
+    range.insertNode(frag);
+    if(end){range.setStartAfter(end);range.collapse(true);sel.removeAllRanges();sel.addRange(range);}
+  };
+  if(html)return insert(clean(html));
+  const r=new FileReader(); r.onload=()=>insert('<img src="'+r.result+'" alt="pasted image">'); r.readAsDataURL(image);
+}
 
-            const previewOutput = document.getElementById("previewOutput");
-            previewOutput.innerHTML = marked.parse(normalizedInput);
+function show(text,lang){
+  const o=document.getElementById('out'); o.textContent=text; o.className='language-'+lang;
+  delete o.dataset.highlighted; if(window.hljs)hljs.highlightElement(o);
+  document.getElementById('out-box').style.display='block';
+}
+function copyCode(btn){
+  const label=btn.textContent;
+  navigator.clipboard.writeText(document.getElementById('out').textContent)
+    .then(()=>btn.textContent='Copied',()=>btn.textContent='Copy failed, select the text manually')
+    .finally(()=>setTimeout(()=>btn.textContent=label,2000));
+}
 
-            // Apply syntax highlighting for the browser preview
-            previewOutput.querySelectorAll('pre code').forEach((block) => {
-                hljs.highlightElement(block);
-            });
-
-            document.getElementById("previewContainer").style.display = "block";
-        }
-
-        // Escape special XML characters for Word's document.xml
-        function escapeXml(str) {
-            return String(str)
-                .replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g, '')
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;')
-                .replace(/'/g, '&apos;');
-        }
-
-        // Build a single formatted text run (<w:r>) in OpenXML
-        function createRunXml(text, state) {
-            if (!text) return '';
-            const font = state.code ? 'Consolas' : 'Arial';
-            const size = state.code ? (state.inPre ? 20 : 21) : (state.fontSize || 22);
-            const color = state.code ? '000000' : (state.color || '24292F');
-
-            let rPr = `<w:rFonts w:ascii="${font}" w:hAnsi="${font}" w:cs="${font}"/>`;
-            if (state.bold) rPr += `<w:b/><w:bCs/>`;
-            if (state.italic) rPr += `<w:i/><w:iCs/>`;
-            if (state.strike) rPr += `<w:strike/>`;
-            rPr += `<w:color w:val="${color}"/>`;
-            rPr += `<w:sz w:val="${size}"/><w:szCs w:val="${size}"/>`;
-
-            // Grey highlight behind font-text for `code` and ```code```
-            if (state.code) {
-                rPr += `<w:highlight w:val="lightGray"/>`;
-            }
-
-            const parts = String(text).replace(/\r\n/g, '\n').split('\n');
-            let runs = '';
-            parts.forEach((part, idx) => {
-                if (idx > 0) {
-                    runs += `<w:r><w:rPr>${rPr}</w:rPr><w:br/></w:r>`;
-                }
-                if (part.length > 0) {
-                    runs += `<w:r><w:rPr>${rPr}</w:rPr><w:t xml:space="preserve">${escapeXml(part)}</w:t></w:r>`;
-                }
-            });
-            return runs;
-        }
-
-        // Recursively convert inline HTML nodes (strong, em, del, code, text) into OpenXML runs
-        function buildInlineRuns(node, state) {
-            let xml = '';
-            node.childNodes.forEach(child => {
-                if (child.nodeType === Node.TEXT_NODE) {
-                    xml += createRunXml(child.nodeValue, state);
-                } else if (child.nodeType === Node.ELEMENT_NODE) {
-                    const tag = child.tagName.toUpperCase();
-                    if (tag === 'BR') {
-                        xml += `<w:r><w:br/></w:r>`;
-                        return;
-                    }
-                    // Skip nested lists inside <li> because they are handled as separate paragraphs
-                    if (tag === 'UL' || tag === 'OL') {
-                        return;
-                    }
-
-                    const nextState = Object.assign({}, state);
-                    if (tag === 'STRONG' || tag === 'B') nextState.bold = true;
-                    if (tag === 'EM' || tag === 'I') nextState.italic = true;
-                    if (tag === 'DEL' || tag === 'S' || tag === 'STRIKE') nextState.strike = true;
-                    if (tag === 'CODE') {
-                        nextState.code = true;
-                        nextState.color = '000000';
-                        xml += createRunXml(child.textContent, nextState);
-                        return;
-                    }
-
-                    xml += buildInlineRuns(child, nextState);
-                }
-            });
-            return xml;
-        }
-
-        // Convert block-level HTML elements into OpenXML paragraphs and tables
-        function convertBlockNodesToXml(container, baseState = {}) {
-            let xml = '';
-
-            container.childNodes.forEach(node => {
-                if (node.nodeType === Node.TEXT_NODE) {
-                    const trimmed = node.nodeValue.trim();
-                    if (trimmed) {
-                        const runs = createRunXml(trimmed, baseState);
-                        xml += `<w:p><w:pPr><w:spacing w:after="160" w:line="276" w:lineRule="auto"/></w:pPr>${runs}</w:p>`;
-                    }
-                    return;
-                }
-
-                if (node.nodeType !== Node.ELEMENT_NODE) return;
-                const tag = node.tagName.toUpperCase();
-
-                // Headings
-                if (['H1', 'H2', 'H3', 'H4', 'H5', 'H6'].includes(tag)) {
-                    const sizes = { H1: 44, H2: 34, H3: 28, H4: 24, H5: 22, H6: 22 };
-                    const hasBorder = (tag === 'H1' || tag === 'H2');
-                    const pBdr = hasBorder
-                        ? `<w:pBdr><w:bottom w:val="single" w:sz="6" w:space="4" w:color="D0D7DE"/></w:pBdr>`
-                        : '';
-                    const hState = Object.assign({}, baseState, {
-                        bold: true,
-                        fontSize: sizes[tag],
-                        color: baseState.inQuote ? 'FF0000' : '24292F'
-                    });
-                    const runs = buildInlineRuns(node, hState);
-                    xml += `<w:p><w:pPr>${pBdr}<w:spacing w:before="280" w:after="160"/></w:pPr>${runs}</w:p>`;
-                }
-                // Paragraphs
-                else if (tag === 'P') {
-                    const pState = Object.assign({}, baseState, {
-                        color: baseState.inQuote ? 'FF0000' : '24292F',
-                        fontSize: 22
-                    });
-                    const pBdr = baseState.inQuote
-                        ? `<w:pBdr><w:left w:val="single" w:sz="18" w:space="12" w:color="FF0000"/></w:pBdr>`
-                        : '';
-                    const ind = baseState.inQuote ? `<w:ind w:left="360"/>` : '';
-                    const runs = buildInlineRuns(node, pState);
-                    xml += `<w:p><w:pPr>${pBdr}<w:spacing w:after="160" w:line="276" w:lineRule="auto"/>${ind}</w:pPr>${runs}</w:p>`;
-                }
-                // Code Blocks (```code```) -> Grey highlight behind font-text
-                else if (tag === 'PRE') {
-                    const codeEl = node.querySelector('code') || node;
-                    const rawCode = codeEl.textContent.replace(/\r\n/g, '\n').replace(/\n$/, '');
-                    const codeState = {
-                        code: true,
-                        inPre: true,
-                        color: '000000',
-                        fontSize: 20
-                    };
-                    const runs = createRunXml(rawCode, codeState);
-                    xml += `<w:p><w:pPr><w:spacing w:before="120" w:after="160" w:line="260" w:lineRule="auto"/><w:ind w:left="180" w:right="180"/></w:pPr>${runs}</w:p>`;
-                }
-                // Blockquotes (text after >) -> Red font color
-                else if (tag === 'BLOCKQUOTE') {
-                    const quoteState = Object.assign({}, baseState, {
-                        inQuote: true,
-                        color: 'FF0000'
-                    });
-                    xml += convertBlockNodesToXml(node, quoteState);
-                }
-                // Bullet & Numbered Lists
-                else if (tag === 'UL' || tag === 'OL') {
-                    const isOrdered = (tag === 'OL');
-                    const level = baseState.listLevel || 0;
-                    const leftIndent = 720 * (level + 1);
-                    let index = 1;
-
-                    Array.from(node.children).forEach(li => {
-                        if (li.tagName.toUpperCase() !== 'LI') return;
-
-                        const prefix = isOrdered ? `${index}. ` : '• ';
-                        index++;
-
-                        const liState = Object.assign({}, baseState, {
-                            color: baseState.inQuote ? 'FF0000' : '24292F',
-                            fontSize: 22
-                        });
-
-                        const prefixRun = createRunXml(prefix, liState);
-                        const contentRuns = buildInlineRuns(li, liState);
-                        const pBdr = baseState.inQuote
-                            ? `<w:pBdr><w:left w:val="single" w:sz="18" w:space="12" w:color="FF0000"/></w:pBdr>`
-                            : '';
-
-                        xml += `<w:p><w:pPr>${pBdr}<w:spacing w:after="80" w:line="276" w:lineRule="auto"/><w:ind w:left="${leftIndent}" w:hanging="360"/></w:pPr>${prefixRun}${contentRuns}</w:p>`;
-
-                        // Handle any nested lists inside the <li>
-                        Array.from(li.children).forEach(sub => {
-                            const subTag = sub.tagName.toUpperCase();
-                            if (subTag === 'UL' || subTag === 'OL') {
-                                const subContainer = document.createElement('div');
-                                subContainer.appendChild(sub.cloneNode(true));
-                                xml += convertBlockNodesToXml(subContainer, Object.assign({}, baseState, { listLevel: level + 1 }));
-                            }
-                        });
-                    });
-                }
-                // Tables
-                else if (tag === 'TABLE') {
-                    let rowsXml = '';
-                    const rows = node.querySelectorAll('tr');
-                    rows.forEach((tr, rowIdx) => {
-                        let cellsXml = '';
-                        const cells = tr.querySelectorAll('th, td');
-                        cells.forEach(cell => {
-                            const isHeader = cell.tagName.toUpperCase() === 'TH';
-                            const cellState = Object.assign({}, baseState, {
-                                bold: isHeader || baseState.bold,
-                                color: baseState.inQuote ? 'FF0000' : '24292F',
-                                fontSize: 21
-                            });
-                            const cellRuns = buildInlineRuns(cell, cellState);
-                            const shd = isHeader
-                                ? `<w:shd w:val="clear" w:color="auto" w:fill="F6F8FA"/>`
-                                : (rowIdx % 2 === 1 ? `<w:shd w:val="clear" w:color="auto" w:fill="F6F8FA"/>` : '');
-
-                            cellsXml += `<w:tc>
-                                <w:tcPr>
-                                    <w:tcBorders>
-                                        <w:top w:val="single" w:sz="4" w:space="0" w:color="D0D7DE"/>
-                                        <w:left w:val="single" w:sz="4" w:space="0" w:color="D0D7DE"/>
-                                        <w:bottom w:val="single" w:sz="4" w:space="0" w:color="D0D7DE"/>
-                                        <w:right w:val="single" w:sz="4" w:space="0" w:color="D0D7DE"/>
-                                    </w:tcBorders>
-                                    ${shd}
-                                    <w:tcMar>
-                                        <w:top w:w="100" w:type="dxa"/>
-                                        <w:bottom w:w="100" w:type="dxa"/>
-                                        <w:left w:w="150" w:type="dxa"/>
-                                        <w:right w:w="150" w:type="dxa"/>
-                                    </w:tcMar>
-                                </w:tcPr>
-                                <w:p><w:pPr><w:spacing w:after="0"/></w:pPr>${cellRuns}</w:p>
-                            </w:tc>`;
-                        });
-                        rowsXml += `<w:tr>${cellsXml}</w:tr>`;
-                    });
-
-                    xml += `<w:tbl>
-                        <w:tblPr>
-                            <w:tblW w:w="5000" w:type="pct"/>
-                            <w:tblBorders>
-                                <w:top w:val="single" w:sz="4" w:space="0" w:color="D0D7DE"/>
-                                <w:left w:val="single" w:sz="4" w:space="0" w:color="D0D7DE"/>
-                                <w:bottom w:val="single" w:sz="4" w:space="0" w:color="D0D7DE"/>
-                                <w:right w:val="single" w:sz="4" w:space="0" w:color="D0D7DE"/>
-                                <w:insideH w:val="single" w:sz="4" w:space="0" w:color="D0D7DE"/>
-                                <w:insideV w:val="single" w:sz="4" w:space="0" w:color="D0D7DE"/>
-                            </w:tblBorders>
-                        </w:tblPr>
-                        ${rowsXml}
-                    </w:tbl><w:p><w:pPr><w:spacing w:after="120"/></w:pPr></w:p>`;
-                }
-                // Horizontal Rule
-                else if (tag === 'HR') {
-                    xml += `<w:p><w:pPr><w:pBdr><w:bottom w:val="single" w:sz="6" w:space="1" w:color="D0D7DE"/></w:pBdr><w:spacing w:before="160" w:after="160"/></w:pPr></w:p>`;
-                }
-                // Fallback for other containers
-                else {
-                    xml += convertBlockNodesToXml(node, baseState);
-                }
-            });
-
-            return xml;
-        }
-
-        // Direct Export to .docx button handler
-        async function exportToDocx() {
-            const previewOutput = document.getElementById('previewOutput');
-            if (!previewOutput || !previewOutput.innerHTML.trim()) return;
-
-            const bodyXml = convertBlockNodesToXml(previewOutput);
-
-            const contentTypesXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
-    <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
-    <Default Extension="xml" ContentType="application/xml"/>
-    <Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>
-</Types>`;
-
-            const relsXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
-    <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/>
-</Relationships>`;
-
-            const docRelsXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
-</Relationships>`;
-
-            const documentXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
-    <w:body>
-        ${bodyXml}
-        <w:sectPr>
-            <w:pgSz w:w="12240" w:h="15840"/>
-            <w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440" w:header="720" w:footer="720" w:gutter="0"/>
-        </w:sectPr>
-    </w:body>
-</w:document>`;
-
-            try {
-                const zip = new JSZip();
-                zip.file('[Content_Types].xml', contentTypesXml);
-                zip.folder('_rels').file('.rels', relsXml);
-                zip.folder('word').file('document.xml', documentXml);
-                zip.folder('word').folder('_rels').file('document.xml.rels', docRelsXml);
-
-                const blob = await zip.generateAsync({
-                    type: 'blob',
-                    mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
-                });
-
-                const url = URL.createObjectURL(blob);
-                const a = document.createElement('a');
-                a.href = url;
-                a.download = 'Formatted_Technical_Doc.docx';
-                document.body.appendChild(a);
-                a.click();
-                document.body.removeChild(a);
-                URL.revokeObjectURL(url);
-
-                const btn = document.getElementById('docxBtn');
-                const originalText = btn.innerText;
-                btn.innerText = "DOCX Downloaded!";
-                btn.style.backgroundColor = "#2da44e";
-                setTimeout(() => {
-                    btn.innerText = originalText;
-                    btn.style.backgroundColor = "";
-                }, 2000);
-            } catch (err) {
-                alert('Failed to generate DOCX file: ' + err.message);
-            }
-        }
-
-        function copyForWord() {
-            const original = document.getElementById('previewOutput');
-            const clone = original.cloneNode(true);
-            clone.removeAttribute('class');
-            
-            const originalElements = original.querySelectorAll('*');
-            const clonedElements = clone.querySelectorAll('*');
-            
-            for (let i = 0; i < originalElements.length; i++) {
-                const origEl = originalElements[i];
-                const cloneEl = clonedElements[i];
-                const computed = window.getComputedStyle(origEl);
-                const tag = origEl.tagName;
-
-                cloneEl.style.color = computed.color;
-                cloneEl.style.backgroundColor = computed.backgroundColor;
-                cloneEl.style.fontFamily = computed.fontFamily;
-                cloneEl.style.fontSize = computed.fontSize;
-                cloneEl.style.fontWeight = computed.fontWeight;
-                cloneEl.style.fontStyle = computed.fontStyle;
-                cloneEl.style.textDecoration = computed.textDecoration;
-
-                if (tag === 'PRE' || tag === 'CODE' || origEl.closest('pre') || origEl.closest('code')) {
-                    cloneEl.style.backgroundColor = '#d9d9d9';
-                    cloneEl.style.color = '#000000';
-                    cloneEl.style.fontFamily = 'Consolas, "Courier New", monospace';
-                    cloneEl.style.whiteSpace = 'pre-wrap';
-                    cloneEl.style.wordWrap = 'break-word';
-                }
-
-                if (tag === 'BLOCKQUOTE' || origEl.closest('blockquote')) {
-                    cloneEl.style.color = '#ff0000';
-                }
-
-                if (tag === 'STRONG' || tag === 'B' || origEl.closest('strong') || origEl.closest('b')) {
-                    cloneEl.style.fontWeight = 'bold';
-                }
-                if (tag === 'EM' || tag === 'I' || origEl.closest('em') || origEl.closest('i')) {
-                    cloneEl.style.fontStyle = 'italic';
-                }
-                if (tag === 'DEL' || tag === 'S' || tag === 'STRIKE' || origEl.closest('del') || origEl.closest('s')) {
-                    cloneEl.style.textDecoration = 'line-through';
-                }
-            }
-
-            const hiddenDiv = document.createElement('div');
-            hiddenDiv.style.position = 'fixed';
-            hiddenDiv.style.left = '-9999px';
-            hiddenDiv.appendChild(clone);
-            document.body.appendChild(hiddenDiv);
-            
-            const selection = window.getSelection();
-            const range = document.createRange();
-            range.selectNodeContents(clone);
-            
-            selection.removeAllRanges();
-            selection.addRange(range);
-            
-            try {
-                document.execCommand('copy');
-                
-                const btn = document.getElementById('copyBtn');
-                const originalText = btn.innerText;
-                btn.innerText = "Successfully Copied!";
-                btn.style.backgroundColor = "#2da44e";
-                btn.style.color = "white";
-                
-                setTimeout(() => {
-                    btn.innerText = originalText;
-                    btn.style.backgroundColor = "";
-                    btn.style.color = "";
-                }, 2000);
-                
-            } catch (err) {
-                alert('Copy failed. Your browser might be blocking clipboard access.');
-            }
-            
-            selection.removeAllRanges();
-            document.body.removeChild(hiddenDiv);
-        }
-    </script>
+const DOC_CSS=`body{font-family:Arial,sans-serif;line-height:1.6;max-width:800px;margin:40px auto;padding:0 16px;color:#24292f}
+table{border-collapse:collapse;width:100%;margin:1em 0}
+th,td{border:1px solid #d0d7de;padding:6px 12px;text-align:left;vertical-align:top}
+th{background:#f6f8fa}
+img,svg{max-width:100%;height:auto}
+pre{background:#f6f8fa;padding:16px;overflow-x:auto}
+code{font-family:Consolas,Menlo,monospace}
+blockquote{margin-left:0;padding-left:16px;border-left:4px solid #d0d7de;color:#57606a}
+.align-center{text-align:center}
+.align-right{text-align:right}`;
+let result='';
+function output(cleaned){
+  const box=document.createElement('div'); box.innerHTML=cleaned;
+  result='<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="UTF-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>Document</title>\n<style>\n'+DOC_CSS+'\n</style>\n</head>\n<body>\n'+format(box)+'</body>\n</html>\n';
+  show(result,'html');
+  document.getElementById('preview').srcdoc=result;
+}
+function download(){
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([result],{type:'text/html'}));
+  a.download='document.html'; a.click(); URL.revokeObjectURL(a.href);
+}
+function run(){const v=document.getElementById('in').value;if(v.trim())output(clean(DOMPurify.sanitize(marked.parse(v,{gfm:true}))));}</script>
 </body>
 </html>
